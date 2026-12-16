@@ -5,6 +5,7 @@ import { VaultExample } from "@/components/VaultExample";
 import { buttonPrimary } from "@/components/ui";
 
 const repository = "https://github.com/BlockstreamResearch/simplicity-unchained";
+const sdkDocs = "https://docs.rs/simplicity-unchained-client";
 const sectionLabel = "text-xs font-semibold uppercase tracking-[0.18em] text-muted";
 const heading = "text-3xl font-semibold leading-tight tracking-tight sm:text-4xl";
 const primary = `${buttonPrimary} px-6 py-3 text-base`;
@@ -128,6 +129,20 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section id="sdk" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <div className="grid gap-6 border-t border-line pt-10 md:grid-cols-2 md:gap-12">
+          <div className="space-y-4"><p className={sectionLabel}>Rust SDK</p><h2 className={heading}>Build it into<br />your wallet.</h2></div>
+          <div className="min-w-0 space-y-5">
+            <p className="text-base leading-relaxed text-muted">On Bitcoin, the SDK adds policies to a BDK wallet. BDK finds coins, builds transactions and signs, and the SDK creates the contract and gets the service&apos;s signature. For Liquid, it has its own wallet functions. This demo runs on it too.</p>
+            <pre tabIndex={0} aria-label="Install command" className="overflow-x-auto rounded-xl bg-code p-4 text-xs leading-6 text-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><code>cargo add simplicity-unchained-client</code></pre>
+            <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-brand">
+              <a href={sdkDocs} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:underline">Read the guide <Arrow /></a>
+              <a href="https://crates.io/crates/simplicity-unchained-client" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:underline">crates.io <Arrow /></a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section id="extensions" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
         <div className="grid gap-6 border-t border-line pt-10 md:grid-cols-2 md:gap-12">
           <div className="space-y-4"><p className={sectionLabel}>Custom jets</p><h2 className={heading}>Add functions<br />of your own.</h2></div>
@@ -152,6 +167,7 @@ export default function LandingPage() {
         <Wordmark />
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-6 text-sm text-muted">
           <Link href="/docs" className="hover:text-brand">Documentation</Link>
+          <a href={sdkDocs} target="_blank" rel="noopener noreferrer" className="hover:text-brand">Rust SDK</a>
           <a href={repository} target="_blank" rel="noopener noreferrer" className="hover:text-brand">GitHub</a>
           <a href="https://simplicity-lang.org" target="_blank" rel="noopener noreferrer" className="hover:text-brand">Simplicity</a>
         </nav>
