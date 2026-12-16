@@ -8,19 +8,18 @@ import {
 } from "@/services/vaultExample";
 
 const sats = new Intl.NumberFormat("en-US");
-const rules: VaultRule[] = [1, 2, 3, 4];
+const rules: VaultRule[] = [1, 2, 3];
 const ruleLabels: Record<VaultRule, string> = {
   1: "At most 50,000 sats leave",
-  2: "At most one change coin",
-  3: "Coin waited 144 blocks",
-  4: "Your approval",
+  2: "One payment and the change",
+  3: "Coin rested for 144 blocks",
 };
 
 // Tag each source line with the numbered rule comment it belongs to.
 const policyLines = (() => {
   let rule: VaultRule | undefined;
   return VAULT_POLICY_SOURCE.split("\n").map((text) => {
-    const marker = /^\s*\/\/ ([1-4])\./.exec(text);
+    const marker = /^\s*\/\/ ([1-3])\./.exec(text);
     if (marker) rule = Number(marker[1]) as VaultRule;
     else if (!text.trim() || text === "}") rule = undefined;
     return { text, rule };
@@ -49,17 +48,16 @@ export function VaultExample() {
   const result = evaluateVaultScenario(scenario);
   const failed = new Set(result.failed);
   const ruleDetails: Record<VaultRule, string> = {
-    1: `${sats.format(result.debit)} sats leave the vault`,
-    2: `${result.vaultOutputCount} ${result.vaultOutputCount === 1 ? "output returns" : "outputs return"} to the vault`,
-    3: `${scenario.lockBlocks}-block relative lock`,
-    4: "Signed for this exact transaction",
+    1: `${sats.format(result.spent)} sats leave the vault`,
+    2: `${result.outputCount} outputs`,
+    3: `${scenario.lockBlocks} blocks`,
   };
 
   return <section id="beyond-script" aria-labelledby="beyond-script-heading" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 sm:px-6 sm:py-24">
     <div className="max-w-2xl space-y-4">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Beyond Bitcoin Script</p>
       <h2 id="beyond-script-heading" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">A vault Bitcoin Script can&apos;t write.</h2>
-      <p className="text-base leading-relaxed text-muted">Bitcoin Script checks who signed and when. It can&apos;t see how much a transaction spends or where the coins go. A Simplicity policy reads the whole transaction, so it can cap every withdrawal and keep the change locked in the vault.</p>
+      <p className="text-base leading-relaxed text-muted">Bitcoin Script checks who signed and when. It can&apos;t see how much a transaction spends or where the coins go. A Simplicity policy reads the whole transaction, so it can limit every withdrawal and keep the change in the vault.</p>
     </div>
 
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -69,7 +67,7 @@ export function VaultExample() {
             <span className="font-mono text-white/60">vault.simf</span>
             <span className="rounded-full bg-white/10 px-2.5 py-1 font-medium text-white/80">SimplicityHL</span>
           </figcaption>
-          <pre tabIndex={0} aria-label="Rate-limited vault policy" className="overflow-x-auto py-4 text-xs leading-6 text-white/85 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-soft">
+          <pre tabIndex={0} aria-label="Vault policy" className="overflow-x-auto py-4 text-xs leading-6 text-white/85 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-soft">
             <code className="block w-max min-w-full">
               {policyLines.map(({ text, rule }, index) => <span key={index} data-rule={rule}
                 className={`block border-l-2 px-5 transition-colors ${!rule ? "border-transparent" : failed.has(rule) ? "border-danger bg-danger/25" : "border-success-dot/40"}`}>
@@ -130,7 +128,7 @@ export function VaultExample() {
                 <p className="font-medium">Vault coin</p>
                 <p className="font-mono">{sats.format(VAULT_COIN_SATS)}</p>
               </div>
-              <p className={`mt-2 text-xs ${failed.has(3) ? "font-medium text-danger" : "text-muted"}`}>{scenario.lockBlocks}-block lock</p>
+              <p className={`mt-2 text-xs ${failed.has(3) ? "font-medium text-danger" : "text-muted"}`}>rested {scenario.lockBlocks} blocks</p>
             </div>
             <svg aria-hidden="true" className="mx-auto h-4 w-4 rotate-90 text-muted sm:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -161,8 +159,8 @@ export function VaultExample() {
           <p role="status" className={`flex items-start gap-2.5 rounded-xl border-l-4 px-4 py-3 text-sm leading-relaxed ${result.accepted ? "border-success bg-success-tint" : "border-danger bg-danger-tint"}`}>
             <Mark ok={result.accepted} className="mt-0.5" />
             <span>{result.accepted
-              ? <><strong className="font-semibold">Co-signed.</strong> {sats.format(result.debit)} sats leave; {sats.format(VAULT_COIN_SATS - result.debit)} stay in the vault.</>
-              : <><strong className="font-semibold">Refused by rule {result.failed.join(" and ")}.</strong> The co-signer won&apos;t sign, so the coins stay in the vault.</>}</span>
+              ? <><strong className="font-semibold">Co-signed.</strong> {sats.format(result.spent)} sats leave; {sats.format(VAULT_COIN_SATS - result.spent)} stay in the vault.</>
+              : <><strong className="font-semibold">Refused by rule {result.failed.join(" and ")}.</strong> The service won&apos;t sign, so the coins stay in the vault.</>}</span>
           </p>
         </div>
       </div>
@@ -170,9 +168,9 @@ export function VaultExample() {
 
     <div className="mt-6 grid gap-4 md:grid-cols-3">
       {[
-        ["Slow to drain", `With one vault coin, draining ${sats.format(VAULT_COIN_SATS)} sats takes at least ${VAULT_MIN_WITHDRAWALS_TO_DRAIN} withdrawals across ${sats.format(VAULT_MIN_BLOCKS_TO_DRAIN)} blocks. That's about ${VAULT_MIN_BLOCKS_TO_DRAIN / VAULT_WAIT_BLOCKS} days to spot a leaked key.`],
-        ["Who enforces what", `The SU co-signer runs this policy before it signs. Bitcoin sees a standard 2-of-2 Tapscript spend and enforces the ${VAULT_WAIT_BLOCKS}-block lock the policy demands.`],
-        ["Know the exits", "The recovery leaf bypasses the policy, so lock it to a separate cold key. Separate deposits each get their own allowance until merged."],
+        ["Slow to drain", `A thief with your key needs at least ${VAULT_MIN_WITHDRAWALS_TO_DRAIN} withdrawals to empty one ${sats.format(VAULT_COIN_SATS)}-sat coin. They take ${sats.format(VAULT_MIN_BLOCKS_TO_DRAIN)} blocks, or about ${VAULT_MIN_BLOCKS_TO_DRAIN / VAULT_WAIT_BLOCKS} days, so you have time to notice.`],
+        ["Who enforces what", `The service runs the policy before it signs. Bitcoin itself sees an ordinary transaction with two signatures, and enforces the ${VAULT_WAIT_BLOCKS}-block wait.`],
+        ["What to watch", "The recovery key can spend without the policy once its delay is over, so keep it offline. Every deposit is a coin of its own, with its own limit."],
       ].map(([title, text]) => <div key={title} className="rounded-xl bg-surface p-5">
         <h3 className="text-sm font-semibold">{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
