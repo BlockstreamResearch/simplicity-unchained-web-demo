@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use simplicity_unchained_client::{
-    Chain, CheckedSpend, Contract, Network,
+    Chain, CheckedSpend, Contract, Network, Path,
     api::{
         Capabilities, ContractRequest, ContractResponse, InputSignature, SignResponse,
         TransactionRequest,
@@ -81,8 +81,48 @@ fn sign(request: &Value) -> Value {
 
 const PAYEE: &str = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx";
 
-fn coin(byte: u8, value: u64) -> Value {
-    json!({ "txid": hex::encode([byte; 32]), "vout": 0, "path": "0/0", "value": value })
+/// A coin of the contract's first address.
+fn coin(contract: &Value, byte: u8, value: u64) -> Value {
+    use simplicity_unchained_client::kernel::simplicity::bitcoin::{
+        OutPoint, Transaction, TxIn, TxOut, Txid, absolute::LockTime, consensus::serialize,
+        hashes::Hash, transaction::Version,
+    };
+    let contract = Contract::from_json(contract.as_str().unwrap()).unwrap();
+    let address = bitcoin::address(&contract, Path::receive(0)).unwrap();
+    let transaction = Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint::new(Txid::from_byte_array([byte; 32]), 0),
+            ..Default::default()
+        }],
+        output: vec![TxOut {
+            value: bitcoin::Amount::from_sat(value),
+            script_pubkey: address.script_pubkey(),
+        }],
+    };
+    json!({
+        "txid": transaction.compute_txid().to_string(),
+        "vout": 0,
+        "path": "0/0",
+        "transaction_hex": hex::encode(serialize(&transaction)),
+    })
+}
+
+/// What Esplora servers call this script.
+#[test]
+fn script_hashes_are_in_esploras_order() {
+    use simplicity_unchained_client::kernel::simplicity::bitcoin::hashes::{Hash, sha256};
+    let contract = create("testnet4", "fn main() {}")["contract"].clone();
+    let listed = run(
+        crate::contract::addresses,
+        json!({ "contract": contract, "change": false, "start": 0, "count": 1 }),
+    )
+    .unwrap();
+    let contract = Contract::from_json(contract.as_str().unwrap()).unwrap();
+    let script = bitcoin::output(&contract, Path::receive(0)).unwrap();
+    let hash = sha256::Hash::hash(script.script_pubkey.as_bytes()).to_byte_array();
+    assert_eq!(listed[0]["script_hash"], hex::encode(hash));
 }
 
 #[test]
@@ -125,7 +165,7 @@ fn bitcoin_from_rules_to_transaction_and_recovery() {
         run(
             crate::spend::build,
             json!({
-                "contract": contract, "coins": [coin(1, 80_000), coin(2, 1_000)], "fee_rate": 1.0,
+                "contract": contract, "coins": [coin(contract, 1, 80_000), coin(contract, 2, 1_000)], "fee_rate": 1.0,
                 "payments": [{ "address": PAYEE, "value": amount }],
             }),
         )
@@ -166,7 +206,7 @@ fn bitcoin_from_rules_to_transaction_and_recovery() {
         run(
             crate::spend::recover,
             json!({
-                "contract": contract, "coins": [coin(1, 80_000)], "to": PAYEE, "fee_rate": 1.0,
+                "contract": contract, "coins": [coin(contract, 1, 80_000)], "to": PAYEE, "fee_rate": 1.0,
                 "recovery_seed": hex::encode(seed),
             }),
         )

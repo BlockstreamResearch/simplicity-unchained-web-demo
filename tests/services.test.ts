@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mock, test } from "node:test";
 import { blocksLeft, findCoins } from "../services/explorer";
 import { createContract, getCapabilities, randomKeys, readBackup, type Ask } from "../services/flow";
 import { BODY_LIMIT, proxy } from "../services/proxy";
-import { lib, SERVICE_KEY } from "./wasm";
+import { fund, lib, SERVICE_KEY } from "./wasm";
 
 const SERVICE = "http://localhost:30431/";
 const post = (body: string) => new Request("http://demo/", { method: "POST", body });
@@ -51,13 +52,18 @@ test("a contract is created only if the service agrees on it", async () => {
 
 test("coins are found on receiving and change addresses", async () => {
   const keys = randomKeys();
-  const { contract } = lib.create_contract({
+  const { contract, address } = lib.create_contract({
     network: "testnet4", source: SOURCE, service_key: SERVICE_KEY, user_seed: keys.user, recovery_seed: keys.recovery, recovery_delay: { blocks: 144 },
   });
   const hash = (change: boolean, start: number) => lib.addresses({ contract, change, start, count: 1 })[0].script_hash;
   const coin = (value: unknown) => ({ txid: "ab".repeat(32), vout: 1, value, status: { confirmed: true, block_height: 90 } });
+  // Esplora names a script by its SHA-256 hash, in the order that the hash function gives.
+  const { transaction_hex } = fund(address, 5_000);
+  const script = Buffer.from(transaction_hex, "hex").subarray(-38, -4);
+  assert.equal(hash(false, 0), createHash("sha256").update(script).digest("hex"));
   let coins: Record<string, unknown[]> = { [hash(false, 0)]: [coin(5_000)], [hash(true, 1)]: [coin(7_000)] };
   mock.method(globalThis, "fetch", async (url: string) => {
+    if (url.endsWith("/hex")) return new Response(transaction_hex);
     const [, script, utxo] = /scripthash\/(\w+)(\/utxo)?$/.exec(url)!;
     return Response.json(utxo ? coins[script] : { chain_stats: { tx_count: script in coins ? 1 : 0 }, mempool_stats: { tx_count: 0 } });
   });
@@ -69,7 +75,7 @@ test("coins are found on receiving and change addresses", async () => {
 });
 
 test("waiting times count the next block", () => {
-  const coin = { txid: "", vout: 0, path: "0/0", value: 1 };
+  const coin = { txid: "", vout: 0, path: "0/0", value: 1, transaction_hex: "" };
   assert.equal(blocksLeft({ ...coin, height: 100 }, 6, 105), 0);
   assert.equal(blocksLeft({ ...coin, height: 100 }, 6, 104), 1);
   assert.equal(blocksLeft(coin, 6, 104), 6);

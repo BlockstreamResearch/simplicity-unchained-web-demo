@@ -4,7 +4,7 @@ import { DEFAULT_FIELDS, examplesFor, policySource } from "../services/examples"
 import { randomKeys } from "../services/flow";
 import type { DemoNetwork } from "../services/networks";
 import { VAULT_COIN_SATS, VAULT_POLICY_SOURCE, VAULT_SCENARIOS, evaluateVaultScenario } from "../services/vaultExample";
-import { lib, SERVICE_KEY } from "./wasm";
+import { fund, lib, SERVICE_KEY } from "./wasm";
 
 const NETWORKS: DemoNetwork[] = ["testnet4", "liquidtestnet"];
 const ASSET = "b612eb46313a2cd6ebabd8b7a8eed5696e29898b87a43bff41c94f51acef9d73";
@@ -49,7 +49,7 @@ test("the vault on the home page behaves as described", () => {
   const keys = randomKeys();
   const { contract, address } = create("testnet4", VAULT_POLICY_SOURCE, keys);
   const elsewhere = create("testnet4", "fn main() { assert!(true); }", keys).address;
-  const coin = { txid: "11".repeat(32), vout: 0, path: "0/0", value: VAULT_COIN_SATS };
+  const coin = fund(address, VAULT_COIN_SATS);
   for (const scenario of VAULT_SCENARIOS) {
     // The library adds one change output. The others are payments, also those to the vault.
     const change = scenario.outputs.at(-1)!.to === "vault";

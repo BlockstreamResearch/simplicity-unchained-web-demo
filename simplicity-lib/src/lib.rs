@@ -5,6 +5,7 @@ mod jets;
 mod spend;
 #[cfg(test)]
 mod tests;
+mod wallet;
 
 use anyhow::{Context as _, Result};
 use serde::{Serialize, de::DeserializeOwned};

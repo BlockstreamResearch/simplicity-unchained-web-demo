@@ -8,6 +8,7 @@ use simplicity_unchained_client::{
     kernel::simplicity::{
         bitcoin::{
             XOnlyPublicKey,
+            bip32::Xpriv,
             hashes::{Hash as _, sha256},
             secp256k1::{Keypair, Secp256k1, SecretKey},
         },
@@ -19,9 +20,13 @@ use simplicity_unchained_client::{
 /// BIP-87, account 0 of a test network.
 const ACCOUNT: &str = "87'/1'/0'";
 
-pub fn account(seed: &str, network: Network) -> Result<AccountKey> {
+pub fn master(seed: &str, network: Network) -> Result<Xpriv> {
     let seed = hex::decode(seed).context("Invalid seed")?;
-    Ok(AccountKey::from_seed(&seed, network, ACCOUNT)?)
+    Ok(Xpriv::new_master(network.kind(), &seed)?)
+}
+
+pub fn account(seed: &str, network: Network) -> Result<AccountKey> {
+    Ok(AccountKey::new(&master(seed, network)?, ACCOUNT)?)
 }
 
 pub fn approver(secret: &str) -> Result<Keypair> {
@@ -210,10 +215,8 @@ pub fn addresses(input: AddressesInput) -> Result<Vec<Value>> {
                 Chain::Bitcoin => bitcoin::output(&contract, path)?.script_pubkey.into_bytes(),
                 Chain::Liquid => liquid::output(&contract, path)?.script_pubkey.into_bytes(),
             };
-            // Esplora shows script hashes in reverse byte order.
-            let mut hash = sha256::Hash::hash(&script).to_byte_array();
-            hash.reverse();
-            Ok(json!({ "path": path, "script_hash": hex::encode(hash) }))
+            let hash = sha256::Hash::hash(&script);
+            Ok(json!({ "path": path, "script_hash": hash.to_string() }))
         })
         .collect()
 }
