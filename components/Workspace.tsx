@@ -137,7 +137,7 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
   async function run(label: string, operation: () => Promise<void> | void) {
     setBusy(label);
     setError("");
-    // Policy evaluation and proofs block the page, so show the label first.
+    // Running the program and making proofs block the page, so show the label first.
     await new Promise((resolve) => setTimeout(resolve, 30));
     try {
       await operation();
@@ -268,8 +268,8 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2"><Pill tone="brand">{config.profile}</Pill><Pill>{config.label}</Pill></div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Spend {liquid ? "Liquid assets" : "bitcoin"} under your own policy</h1>
-        <p className="max-w-3xl text-sm text-muted">Choose a policy, fund the contract with test coins and send a payment. The service signs only what the policy accepts.</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Spend {liquid ? "Liquid assets" : "bitcoin"} under your own rules</h1>
+        <p className="max-w-3xl text-sm text-muted">Choose a program, fund the contract with test coins and send a payment. The service signs only what the program accepts.</p>
       </div>
       {serviceError && <Callout tone="danger">{serviceError} You need it to create contracts and to co-sign.</Callout>}
       {error && <Callout tone="danger">{error}</Callout>}
@@ -282,9 +282,9 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
       </ol>
 
       <fieldset disabled={Boolean(busy)} className="min-w-0 space-y-6">
-        <Section title="1. Policy">
+        <Section title="1. Program">
           {!active && <>
-            <Field label="Policy">
+            <Field label="Program">
               <select className={inputClass} value={exampleId} onChange={(event) => {
                 if (event.target.value === CUSTOM) setCustom(generated.source);
                 setExampleId(event.target.value);
@@ -293,7 +293,7 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
                 <option value={CUSTOM}>Write your own</option>
               </select>
             </Field>
-            <p className="text-sm text-muted">{example?.description ?? "Any SimplicityHL program with the standard jets. Changing an example below also starts your own policy."}</p>
+            <p className="text-sm text-muted">{example?.description ?? "Any SimplicityHL program with the standard jets. Changing an example below also starts your own program."}</p>
             {example && example.fields.length > 0 && <div className="grid gap-4 sm:grid-cols-2">
               {example.fields.map((name: FieldName) => <Field key={name} label={fieldLabel(name, network)}>
                 <input className={inputClass} spellCheck={false} value={fields[name]} onChange={(event) => setFields({ ...fields, [name]: event.target.value.trim() })} />
@@ -302,7 +302,7 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
             {generated.error && <Callout>{generated.error}</Callout>}
           </>}
           <Card>
-            <CodeEditor label="Policy" language="simplicityhl" height={320} value={source} readOnly={Boolean(active || busy)} jetNames={jetNames}
+            <CodeEditor label="Program" language="simplicityhl" height={320} value={source} readOnly={Boolean(active || busy)} jetNames={jetNames}
               onChange={(value) => { setCustom(value); setExampleId(CUSTOM); }} />
           </Card>
           {!active && <>
@@ -329,7 +329,7 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
             <p className="text-xs text-muted">The backup holds the contract and its keys. Download it before you send coins, because closing this tab deletes them.</p>
             <details><summary className="cursor-pointer text-xs text-muted">Contract details</summary>
               <dl className="mt-3 space-y-2 break-all font-mono text-xs">
-                <div><dt>Policy commitment (CMR)</dt><dd>{active.info.cmr}</dd></div>
+                <div><dt>Program commitment (CMR)</dt><dd>{active.info.cmr}</dd></div>
                 <div><dt>Service key</dt><dd>{active.info.service_key}</dd></div>
                 <div><dt>Descriptor</dt><dd>{active.info.descriptor}</dd></div>
               </dl>
@@ -388,15 +388,15 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
 
         {active && built && <Section title="4. Approve and send">
           {active.approver && <Card>
-            <p className="text-sm">The policy needs the second approver.</p>
+            <p className="text-sm">The program needs the second approver.</p>
             <button type="button" className={buttonSecondary} disabled={Boolean(approval)} onClick={() => void run("Approving", () => {
               setApproval(lib.approve({ contract: active.contract, transaction: built.transaction, secret_key: active.keys.approver }));
             })}>{approval ? "Approved" : "Approve as the second person"}</button>
           </Card>}
           {!active.approver && source.includes("witness::") && <CodeEditor label="Witness" language="json" height={140} value={witness} readOnly={Boolean(busy)} onChange={setWitness} />}
           {verdict && !needsApproval && (verdict.accepted
-            ? <p className="text-sm text-success">The policy accepts this payment.</p>
-            : <Callout tone="danger">The policy refuses this payment, so the service won&apos;t sign it.{verdict.reason.startsWith("policy rejected") ? "" : ` (${verdict.reason})`}</Callout>)}
+            ? <p className="text-sm text-success">The program accepts this payment.</p>
+            : <Callout tone="danger">The program refuses this payment, so the service won&apos;t sign it.{verdict.reason.startsWith("policy rejected") ? "" : ` (${verdict.reason})`}</Callout>)}
           <button type="button" className={buttonPrimary} disabled={!verdict?.accepted || status !== "online" || Boolean(finished)} onClick={() => void run("Co-signing", async () => {
             if (spend) setFinished(await cosign(lib, network, spend, active.keys));
           })}>Sign with the service</button>
@@ -415,7 +415,7 @@ export function Workspace({ network, onNetworkChange }: { network: DemoNetwork; 
         {active && <details className={panelClass}>
           <summary className="cursor-pointer font-semibold">Recover without the service</summary>
           <div className="mt-4 space-y-4">
-            <p className="text-sm text-muted">If the service stops signing, the recovery key moves the coins alone once they are {delay} blocks old. The policy doesn&apos;t apply.</p>
+            <p className="text-sm text-muted">If the service stops signing, the recovery key moves the coins alone once they are {delay} blocks old. The program doesn&apos;t run.</p>
             {firstRecovery !== undefined && firstRecovery > 0 && <p className="text-sm">The first coin can be recovered in {firstRecovery} {firstRecovery === 1 ? "block" : "blocks"}.</p>}
             <Field label="Send everything to"><input className={inputClass} spellCheck={false} value={recoverTo} onChange={(event) => setRecoverTo(event.target.value.trim())} /></Field>
             <button type="button" className={buttonPrimary} disabled={!recoverable.length || !recoverTo} onClick={() => {

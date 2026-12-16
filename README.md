@@ -1,6 +1,6 @@
 # Simplicity Unchained web demo
 
-Create a [Simplicity Unchained](https://github.com/BlockstreamResearch/simplicity-unchained) contract in the browser, fund it with test coins and spend from it under a Simplicity policy. It runs on Bitcoin Testnet4 (`bitcoin-native`) and Liquid Testnet (`liquid-native`).
+Create a [Simplicity Unchained](https://github.com/BlockstreamResearch/simplicity-unchained) contract in the browser, fund it with test coins and spend from it under the rules of a SimplicityHL program. It runs on Bitcoin Testnet4 (`bitcoin-native`) and Liquid Testnet (`liquid-native`).
 
 Keys are created in the browser tab and never leave it. The page finds coins through public Esplora servers and reaches the co-signing service through this app's own server.
 
@@ -41,7 +41,7 @@ Open <http://localhost:3000>. See [DEPLOYMENT.md](DEPLOYMENT.md) to run it on a 
 | Directory | Contents |
 | --- | --- |
 | `app`, `components` | Pages and the demo's interface |
-| `services` | Coin search, service requests and example policies |
+| `services` | Coin search, service requests and example programs |
 | `simplicity-lib` | The [Rust SDK](https://github.com/BlockstreamResearch/simplicity-unchained/blob/master/client/README.md) compiled to WebAssembly |
 
 `simplicity-lib/pkg` is the built package. After a change to `simplicity-lib` or the SDK, build it again with Rust, [wasm-pack](https://github.com/wasm-bindgen/wasm-pack) and a `clang` that supports WebAssembly. The SDK must be next to this repository, in `../simplicity-unchained`:

@@ -18,6 +18,9 @@ test("pages link to each other and don't mention the old profiles", () => {
   assert.match(pages[0], /href="\/docs\/extensions"/);
   assert.match(pages[1], /id="jets"/);
   for (const html of pages) assert.doesNotMatch(html, /policy-v1|oracle|approval_hash|tx_fee|recovery script/i);
+  // SimplicityHL's documentation says "program". Only the SDK and the API say "policy".
+  const text = pages.join("").replace("The SDK and the service&#x27;s API call a compiled program a policy.", "").replace(/<[^>]*>/g, " ");
+  assert.doesNotMatch(text, /polic(y|ies)/i);
 });
 
 test("the vault example starts with an accepted withdrawal", () => {

@@ -57,7 +57,7 @@ export function VaultExample() {
     <div className="max-w-2xl space-y-4">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Beyond Bitcoin Script</p>
       <h2 id="beyond-script-heading" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">A vault Bitcoin Script can&apos;t write.</h2>
-      <p className="text-base leading-relaxed text-muted">Bitcoin Script checks who signed and when. It can&apos;t see how much a transaction spends or where the coins go. A Simplicity policy reads the whole transaction, so it can limit every withdrawal and keep the change in the vault.</p>
+      <p className="text-base leading-relaxed text-muted">Bitcoin Script checks who signed and when. It can&apos;t see how much a transaction spends or where the coins go. A Simplicity program reads the whole transaction, so it can limit every withdrawal and keep the change in the vault.</p>
     </div>
 
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -67,7 +67,7 @@ export function VaultExample() {
             <span className="font-mono text-white/60">vault.simf</span>
             <span className="rounded-full bg-white/10 px-2.5 py-1 font-medium text-white/80">SimplicityHL</span>
           </figcaption>
-          <pre tabIndex={0} aria-label="Vault policy" className="overflow-x-auto py-4 text-xs leading-6 text-white/85 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-soft">
+          <pre tabIndex={0} aria-label="Vault program" className="overflow-x-auto py-4 text-xs leading-6 text-white/85 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-soft">
             <code className="block w-max min-w-full">
               {policyLines.map(({ text, rule }, index) => <span key={index} data-rule={rule}
                 className={`block border-l-2 px-5 transition-colors ${!rule ? "border-transparent" : failed.has(rule) ? "border-danger bg-danger/25" : "border-success-dot/40"}`}>
@@ -79,7 +79,7 @@ export function VaultExample() {
 
         <div className="overflow-hidden rounded-2xl border border-line">
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">What Bitcoin Script and a Simplicity policy can check</caption>
+            <caption className="sr-only">What Bitcoin Script and a Simplicity program can check</caption>
             <thead className="bg-surface text-xs text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Can it check</th>
@@ -145,7 +145,7 @@ export function VaultExample() {
             </div>
           </div>
 
-          <ol aria-label="Policy rules" className="divide-y divide-line rounded-xl border border-line text-sm">
+          <ol aria-label="Program rules" className="divide-y divide-line rounded-xl border border-line text-sm">
             {rules.map((rule) => <li key={rule} className="flex items-center gap-3 px-4 py-2.5">
               <span className="w-3 font-mono text-xs text-muted">{rule}</span>
               <span className="min-w-0 flex-1">
@@ -169,8 +169,8 @@ export function VaultExample() {
     <div className="mt-6 grid gap-4 md:grid-cols-3">
       {[
         ["Slow to drain", `A thief with your key needs at least ${VAULT_MIN_WITHDRAWALS_TO_DRAIN} withdrawals to empty one ${sats.format(VAULT_COIN_SATS)}-sat coin. They take ${sats.format(VAULT_MIN_BLOCKS_TO_DRAIN)} blocks, or about ${VAULT_MIN_BLOCKS_TO_DRAIN / VAULT_WAIT_BLOCKS} days, so you have time to notice.`],
-        ["Who enforces what", `The service runs the policy before it signs. Bitcoin itself sees an ordinary transaction with two signatures, and enforces the ${VAULT_WAIT_BLOCKS}-block wait.`],
-        ["What to watch", "The recovery key can spend without the policy once its delay is over, so keep it offline. Every deposit is a coin of its own, with its own limit."],
+        ["Who enforces what", `The service runs the program before it signs. Bitcoin itself sees an ordinary transaction with two signatures, and enforces the ${VAULT_WAIT_BLOCKS}-block wait.`],
+        ["What to watch", "The recovery key can spend without the program once its delay is over, so keep it offline. Every deposit is a coin of its own, with its own limit."],
       ].map(([title, text]) => <div key={title} className="rounded-xl bg-surface p-5">
         <h3 className="text-sm font-semibold">{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>

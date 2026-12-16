@@ -4,7 +4,7 @@ import { WarningModal } from "@/components/WarningModal";
 
 export const metadata: Metadata = {
   title: "Demo | Simplicity Unchained",
-  description: "Try Simplicity policies on Bitcoin Testnet4 and Liquid Testnet.",
+  description: "Try Simplicity programs on Bitcoin Testnet4 and Liquid Testnet.",
 };
 
 export default function DemoPage() {
