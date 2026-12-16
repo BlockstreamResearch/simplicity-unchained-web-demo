@@ -304,7 +304,6 @@ dependencies = [
  "hex-conservative 1.3.0",
  "secp256k1-zkp",
  "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -610,17 +609,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde-wasm-bindgen"
-version = "0.6.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8302e169f0eddcc139c70f139d19d6467353af16f9fce27e8c30158036a1e16b"
-dependencies = [
- "js-sys",
- "serde",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "serde_core"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -661,9 +649,9 @@ checksum = "0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64"
 
 [[package]]
 name = "simplicity-lang"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cff7b10251528d46d9cf60238267911984fedbb0948cccea98dd74fc6bf9f729"
+checksum = "a03138826eddd85e2229ad2a3d2e9ea320d2aa41361b9a95b132d980e02292f8"
 dependencies = [
  "bitcoin",
  "bitcoin_hashes 1.2.0",
@@ -673,43 +661,50 @@ dependencies = [
  "ghost-cell",
  "hex-conservative 1.3.0",
  "miniscript",
+ "serde",
  "simplicity-sys",
 ]
 
 [[package]]
 name = "simplicity-lib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
- "base64",
- "elements",
  "getrandom",
  "hex",
- "js-sys",
  "serde",
- "serde-wasm-bindgen",
  "serde_json",
- "simplicity-unchained-policy",
+ "simplicity-unchained-client",
  "simplicityhl",
  "wasm-bindgen",
- "web-sys",
 ]
 
 [[package]]
 name = "simplicity-sys"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "955935733b2735665b4735d9b1361eade6be4c7aea6bca2640345e4c81756f58"
+checksum = "1c2845afb59faf126ba5c53e5d87350765b610c947872ff0ebade05b70263dc3"
 dependencies = [
  "bitcoin_hashes 1.2.0",
  "cc",
 ]
 
 [[package]]
-name = "simplicity-unchained-policy"
-version = "0.1.0"
+name = "simplicity-unchained-client"
+version = "0.2.0"
 dependencies = [
- "elements",
+ "hex",
+ "serde",
+ "serde_json",
+ "simplicity-unchained-policy",
+ "simplicityhl",
+ "thiserror",
+]
+
+[[package]]
+name = "simplicity-unchained-policy"
+version = "0.2.0"
+dependencies = [
  "hex",
  "serde",
  "serde_json",
@@ -719,9 +714,9 @@ dependencies = [
 
 [[package]]
 name = "simplicityhl"
-version = "0.8.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e110f12190a4df92970b50d701f7da979638a60c5bf8294d55e4a55aceebf3e"
+checksum = "e62e7caea8f927270679df5d2273ca6294a44b500283654ea59817d32578e30e"
 dependencies = [
  "ariadne",
  "base64",
@@ -871,16 +866,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1f01b580c9ac74c8d8f0c0e4afb04eeef2acf145458e52c03845ee9cd23e3d12"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "web-sys"
-version = "0.3.85"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "312e32e551d92129218ea9a2452120f4aabc03529ef03e4d0d82fb2780608598"
-dependencies = [
- "js-sys",
- "wasm-bindgen",
 ]
 
 [[package]]
