@@ -32,7 +32,7 @@ export function JetReference() {
 
   return <section className="space-y-4" aria-labelledby="jets">
     <h2 id="jets" className="text-xl font-semibold">Jets</h2>
-    <p className="max-w-2xl text-sm text-muted">Jets are the built-in functions of Simplicity. These are the standard ones that policies can call{jets.length ? `, ${jets.length} in all` : ""}.</p>
+    <p className="max-w-2xl text-sm text-muted"><a href="https://docs.simplicity-lang.org/glossary/#jet" target="_blank" rel="noopener noreferrer" className="text-brand underline">Jets</a> are the built-in functions of Simplicity. These are the standard ones that programs can call{jets.length ? `, ${jets.length} in all` : ""}.</p>
     <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
       <select aria-label="Network" className={inputClass} value={network ?? "testnet4"} onChange={(event) => window.location.assign(`/docs?network=${event.target.value}#jets`)}>
         {Object.entries(DEMO_NETWORKS).map(([id, { label }]) => <option value={id} key={id}>{label}</option>)}
