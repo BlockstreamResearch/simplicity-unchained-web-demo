@@ -790,7 +790,7 @@ dependencies = [
 
 [[package]]
 name = "simplicity-unchained-client"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bdk_wallet",
  "hex",
@@ -803,7 +803,7 @@ dependencies = [
 
 [[package]]
 name = "simplicity-unchained-policy"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hex",
  "serde",
