@@ -61,15 +61,15 @@ export async function findCoins(lib: Lib, network: DemoNetwork, contract: string
         }
         const status = isRecord(item.status) ? item.status : {};
         const height = status.confirmed === true ? Number(status.block_height) : undefined;
-        const coin = { txid: item.txid, vout: Number(item.vout), path, height };
+        const transaction_hex = await transactionHex(network, item.txid, signal);
+        const coin = { txid: item.txid, vout: Number(item.vout), path, height, transaction_hex };
         if (DEMO_NETWORKS[network].chain === "bitcoin") {
           if (!Number.isSafeInteger(item.value)) throw new Error("The explorer returned a coin without an amount.");
           found.push({ ...coin, value: Number(item.value) });
           continue;
         }
-        const transaction_hex = await transactionHex(network, coin.txid, signal);
         try {
-          found.push({ ...coin, transaction_hex, ...lib.unblind({ contract, coin: { ...coin, transaction_hex } }) });
+          found.push({ ...coin, ...lib.unblind({ contract, coin }) });
         } catch {
           // The sender blinded it for someone else, so it can't be spent.
         }

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use simplicity_unchained_client::{
     Approval, ApprovalRequest, Chain, CheckedSpend, Contract, CosignRequest, Digest, Path, Policy,
     Summary, approvals_witness,
-    bitcoin::{self, Amount, FeeRate, OutPoint},
+    bitcoin::{self, Amount, FeeRate},
     kernel::simplicity::{
         base64::{Engine as _, engine::general_purpose::STANDARD},
         bitcoin::consensus::serialize,
@@ -15,7 +15,10 @@ use simplicity_unchained_client::{
     liquid,
 };
 
-use crate::contract::{account, approver, bitcoin_address, liquid_address};
+use crate::{
+    contract::{account, approver, bitcoin_address, liquid_address, master},
+    wallet,
+};
 
 /// Runs a generic function with the chain's transaction type.
 macro_rules! on_chain {
@@ -30,27 +33,20 @@ macro_rules! on_chain {
 #[derive(Deserialize)]
 pub struct Coin {
     txid: String,
-    vout: u32,
-    path: Path,
-    /// On Bitcoin.
-    value: Option<u64>,
-    /// The transaction that created the coin, on Liquid.
-    transaction_hex: Option<String>,
+    pub vout: u32,
+    pub path: Path,
+    /// The transaction that created the coin.
+    transaction_hex: String,
 }
 
 impl Coin {
-    fn bitcoin(&self) -> Result<bitcoin::Coin> {
-        Ok(bitcoin::Coin {
-            outpoint: OutPoint::new(self.txid.parse()?, self.vout),
-            path: self.path,
-            value: Amount::from_sat(self.value.context("The coin has no value")?),
-        })
+    pub fn transaction(&self) -> Result<Vec<u8>> {
+        hex::decode(&self.transaction_hex).context("Invalid transaction")
     }
 
     fn liquid(&self, contract: &Contract) -> Result<liquid::Coin> {
-        let hex = self.transaction_hex.as_deref();
-        let bytes = hex::decode(hex.context("The coin has no transaction")?)?;
-        let transaction = encode::deserialize(&bytes).context("Invalid transaction")?;
+        let transaction =
+            encode::deserialize(&self.transaction()?).context("Invalid transaction")?;
         let outpoint = liquid::OutPoint::new(self.txid.parse()?, self.vout);
         Ok(liquid::Coin::new(
             contract,
@@ -108,6 +104,11 @@ fn rate(sat_per_vb: f64) -> Result<u64> {
     Ok((sat_per_vb * 1_000.0).ceil() as u64)
 }
 
+/// The same for BDK.
+fn bitcoin_rate(rate: u64) -> FeeRate {
+    FeeRate::from_sat_per_kwu(rate.div_ceil(4))
+}
+
 /// Change goes here. On Liquid, every asset after the first uses the next address.
 const CHANGE: u32 = 0;
 
@@ -118,22 +119,18 @@ pub fn build(input: BuildInput) -> Result<Built> {
     ensure!(!input.coins.is_empty(), "There are no coins to spend");
     match contract.chain() {
         Chain::Bitcoin => {
-            let coins: Vec<_> = input
-                .coins
-                .iter()
-                .map(Coin::bitcoin)
-                .collect::<Result<_>>()?;
-            let mut builder = bitcoin::SpendBuilder::select(&contract, coins)
-                .change(Path::change(CHANGE))
-                .fee_rate(FeeRate::from_sat_per_kwu(rate.div_ceil(4)));
-            if let Some(sequence) = input.sequence {
-                builder = builder.sequence(sequence);
-            }
-            for payment in &input.payments {
+            let payments = input.payments.iter().map(|payment| {
                 let address = bitcoin_address(&payment.address, network)?;
-                builder = builder.pay(&address, Amount::from_sat(payment.value));
-            }
-            describe(bitcoin::Spend::new(&contract, builder.build()?)?)
+                Ok((address, Amount::from_sat(payment.value)))
+            });
+            describe(wallet::pay(
+                &contract,
+                &input.coins,
+                &payments.collect::<Result<Vec<_>>>()?,
+                CHANGE,
+                bitcoin_rate(rate),
+                input.sequence,
+            )?)
         }
         Chain::Liquid => {
             let coins: Vec<_> = input
@@ -301,24 +298,19 @@ pub struct RecoverInput {
 pub fn recover(input: RecoverInput) -> Result<Value> {
     let contract = Contract::from_json_for_recovery(&input.contract)?;
     let network = contract.network();
-    let key = account(&input.recovery_seed, network)?;
     let rate = rate(input.fee_rate)?;
     Ok(match contract.chain() {
         Chain::Bitcoin => {
-            let coins: Vec<_> = input
-                .coins
-                .iter()
-                .map(Coin::bitcoin)
-                .collect::<Result<_>>()?;
-            let available: u64 = coins.iter().map(|coin| coin.value.to_sat()).sum();
-            let transaction = bitcoin::SpendBuilder::new(&contract, coins)
-                .fee_rate(FeeRate::from_sat_per_kwu(rate.div_ceil(4)))
-                .rest_to(&bitcoin_address(&input.to, network)?)
-                .recover(&key)?;
-            let paid: u64 = transaction.output.iter().map(|o| o.value.to_sat()).sum();
+            let (transaction, fee) = wallet::recover(
+                &contract,
+                &input.coins,
+                &bitcoin_address(&input.to, network)?,
+                &master(&input.recovery_seed, network)?,
+                bitcoin_rate(rate),
+            )?;
             json!({
                 "txid": transaction.compute_txid().to_string(),
-                "fee": available - paid,
+                "fee": fee.to_sat(),
                 "transaction_hex": hex::encode(serialize(&transaction)),
             })
         }
@@ -331,7 +323,7 @@ pub fn recover(input: RecoverInput) -> Result<Value> {
             let transaction = liquid::SpendBuilder::new(&contract, coins)
                 .fee_rate(rate)
                 .rest_to(&liquid_address(&input.to, network)?)
-                .recover(&key)?;
+                .recover(&account(&input.recovery_seed, network)?)?;
             let fee: u64 = transaction.all_fees().values().sum();
             json!({
                 "txid": transaction.txid().to_string(),

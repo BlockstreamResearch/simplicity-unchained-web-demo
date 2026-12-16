@@ -29,8 +29,8 @@ export interface Coin {
   vout: number;
   path: string;
   value: number;
-  /** Only on Liquid. */
-  transaction_hex?: string;
+  /** The transaction that created the coin. */
+  transaction_hex: string;
 }
 
 export interface Summary {

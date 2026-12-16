@@ -85,7 +85,7 @@ export default function LandingPage() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               ["01", "Rules you can read", "Limit amounts and fees, allow certain recipients, make coins rest or ask for a second approval. Policies are SimplicityHL programs that you can read and change."],
-              ["02", "A normal wallet", "A contract is a Taproot wallet with a standard descriptor and as many addresses as you need. Software such as BDK can use it."],
+              ["02", "A normal wallet", "A contract is a Taproot wallet with a standard descriptor and as many addresses as you need. On Bitcoin, BDK does the rest of the wallet."],
               ["03", "A way out", "If the service disappears, your recovery key can move the coins alone after a delay that you choose."],
             ].map(([number, title, text]) => <div key={number} className="rounded-xl border border-line bg-white p-6">
               <span className="font-mono text-xs text-brand">{number}</span>
