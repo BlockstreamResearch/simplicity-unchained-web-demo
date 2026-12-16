@@ -1,19 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import type { DemoNetwork } from "@/services/demoNetworks";
-import { PolicyWorkspace } from "./PolicyWorkspace";
-import { LiquidPolicyWorkspace } from "./LiquidPolicyWorkspace";
+import type { DemoNetwork } from "@/services/networks";
+
+// The keys and the policy compiler exist only in the browser.
+const Workspace = dynamic(() => import("./Workspace").then((module) => module.Workspace), {
+  ssr: false,
+  loading: () => <p role="status" className="p-8 text-sm text-muted">Loading…</p>,
+});
 
 export function PolicyDemo() {
   const [network, setNetwork] = useState<DemoNetwork>("testnet4");
-  const [liquidVisited, setLiquidVisited] = useState(false);
-  function switchNetwork(next: DemoNetwork) {
-    if (next === "liquidtestnet") setLiquidVisited(true);
+  const [visited, setVisited] = useState<DemoNetwork[]>(["testnet4"]);
+  function change(next: DemoNetwork) {
     setNetwork(next);
+    if (!visited.includes(next)) setVisited([...visited, next]);
   }
-  return <>
-    <div hidden={network !== "testnet4"}><PolicyWorkspace onNetworkChange={switchNetwork} /></div>
-    {liquidVisited && <div hidden={network !== "liquidtestnet"}><LiquidPolicyWorkspace onNetworkChange={switchNetwork} /></div>}
-  </>;
+  // Both stay mounted, so switching networks doesn't lose keys.
+  return visited.map((id) => <div key={id} hidden={id !== network}><Workspace network={id} onNetworkChange={change} /></div>);
 }

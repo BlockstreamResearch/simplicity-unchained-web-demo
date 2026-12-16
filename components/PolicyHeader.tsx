@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { Wordmark } from "./Wordmark";
-import { DEMO_NETWORKS, type DemoNetwork } from "@/services/demoNetworks";
+import { DEMO_NETWORKS, type DemoNetwork } from "@/services/networks";
+
+export type ServiceStatus = "checking" | "online" | "offline";
 
 export function PolicyHeader({ network, busy, status, onNetworkChange, onCheck }: {
   network: DemoNetwork;
   busy: boolean;
-  status: "checking" | "online" | "offline";
+  status: ServiceStatus;
   onNetworkChange: (network: DemoNetwork) => void;
   onCheck: () => void;
 }) {
   const config = DEMO_NETWORKS[network];
-  const oracle = {
-    checking: { label: "Checking oracle", dot: "bg-subtle animate-pulse", text: "text-muted" },
-    online: { label: "Policy oracle online", dot: "bg-success-dot", text: "text-ink" },
-    offline: { label: "Policy oracle offline", dot: "bg-danger", text: "text-danger" },
+  const service = {
+    checking: { label: "Checking service", dot: "bg-subtle animate-pulse", text: "text-muted" },
+    online: { label: "Service online", dot: "bg-success-dot", text: "text-ink" },
+    offline: { label: "Service offline", dot: "bg-danger", text: "text-danger" },
   }[status];
 
   return (
@@ -33,9 +35,9 @@ export function PolicyHeader({ network, busy, status, onNetworkChange, onCheck }
             <span className="sr-only">(opens in a new tab)</span>
           </Link>
           <button type="button" onClick={onCheck} disabled={busy || status === "checking"}
-            title="Recheck the policy service profile and network"
-            className={`inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium ${oracle.text}`}>
-            <span className={`h-2 w-2 rounded-full ${oracle.dot}`} aria-hidden />{oracle.label}
+            title="Check the co-signing service again"
+            className={`inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium ${service.text}`}>
+            <span className={`h-2 w-2 rounded-full ${service.dot}`} aria-hidden />{service.label}
           </button>
           <label className="flex items-center gap-2 rounded-lg bg-surface p-1 text-sm">
             <span className="sr-only">Demo network</span>
@@ -62,7 +64,7 @@ export function PolicyHeader({ network, busy, status, onNetworkChange, onCheck }
             <nav aria-label="Demo resources" className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-line bg-white p-2 text-sm shadow-lg">
               {[
                 { label: "Documentation", href: "/docs" },
-                ...(config.faucet ? [{ label: `${config.label} faucet`, href: config.faucet }] : []),
+                { label: `${config.label} faucet`, href: config.faucet },
                 { label: "Explorer", href: config.explorer },
                 { label: "GitHub", href: "https://github.com/BlockstreamResearch/simplicity-unchained" },
                 { label: "About Simplicity", href: "https://simplicity-lang.org" },
@@ -72,7 +74,6 @@ export function PolicyHeader({ network, busy, status, onNetworkChange, onCheck }
           </details>
         </div>
       </div>
-      <div className="sr-only">Compiler and service profile: {network === "testnet4" ? "bitcoin-policy-v1" : "liquid-policy-v1"}</div>
     </header>
   );
 }
