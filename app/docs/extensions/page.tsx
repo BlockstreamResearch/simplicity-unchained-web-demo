@@ -12,7 +12,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-jet_plugin_abi = { git = "${repository}" }`;
+simplicity-unchained-jet-abi = "0.2.1"`;
 
 const source = `use jet_plugin_abi::{CFrameItem, JetEnv, read_bits, write_bits};
 

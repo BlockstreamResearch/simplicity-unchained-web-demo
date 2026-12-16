@@ -4,3 +4,4 @@ node_modules
 .DS_Store
 .git
 simplicity-lib/target
+service.toml

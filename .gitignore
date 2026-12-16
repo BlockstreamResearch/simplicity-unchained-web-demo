@@ -46,3 +46,6 @@ next-env.d.ts
 simplicity-unchained.tar
 
 simplicity-lib/target/
+
+# Holds the co-signing service's key
+/service.toml

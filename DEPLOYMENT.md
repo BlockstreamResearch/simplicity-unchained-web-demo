@@ -1,13 +1,29 @@
 # Deployment
 
-1. Run a [co-signing service](https://github.com/BlockstreamResearch/simplicity-unchained/blob/master/service/README.md), version 0.2, on Bitcoin Testnet4 and Liquid Testnet. Only this app's server has to reach it.
+1. Create `service.toml` as in the [README](README.md#run), and back it up. It holds the service's private key. On Linux, only let the container's user read it:
 
-2. Build the image with the service's URL, and run it:
+   ```bash
+   sudo chown 1000 service.toml
+   sudo chmod 400 service.toml
+   ```
+
+2. Run the co-signing service from its published image. Only this app's server has to reach it, so it needs no public port:
+
+   ```bash
+   docker network create unchained
+   docker run -d --name service --network unchained --restart unless-stopped \
+     --platform linux/amd64 \
+     --mount type=bind,src="$PWD/service.toml",dst=/app/config.toml,readonly \
+     ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.1
+   ```
+
+3. Build this app's image with the service's URL, and run it:
 
    ```bash
    docker build -t simplicity-unchained-web-demo \
      --build-arg NEXT_PUBLIC_SIMPLICITY_SERVICE_URL=http://service:30431 .
-   docker run --rm -p 3000:3000 simplicity-unchained-web-demo
+   docker run -d --name web-demo --network unchained --restart unless-stopped \
+     -p 3000:3000 simplicity-unchained-web-demo
    ```
 
    `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` is an optional second build argument.
