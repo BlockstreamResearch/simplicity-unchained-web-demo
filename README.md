@@ -8,7 +8,7 @@ Keys are created in the browser tab and never leave it. The page finds coins thr
 
 You need Docker and Node.js 20.9 or newer.
 
-Start the [co-signing service](https://github.com/BlockstreamResearch/simplicity-unchained/blob/master/service/README.md) from its [published image](https://github.com/BlockstreamResearch/simplicity-unchained/releases/tag/v0.2.0), with a new key:
+Start the [co-signing service](https://github.com/BlockstreamResearch/simplicity-unchained/blob/master/service/README.md) from its [published image](https://github.com/BlockstreamResearch/simplicity-unchained/releases/tag/v0.2.1), with a new key:
 
 ```bash
 cat > service.toml <<EOF
@@ -21,7 +21,7 @@ EOF
 
 docker run --rm --platform linux/amd64 -p 127.0.0.1:30431:30431 \
   --mount type=bind,src="$PWD/service.toml",dst=/app/config.toml,readonly \
-  ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.0
+  ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.1
 ```
 
 Keep `service.toml`. Contracts depend on its key, and without it you can only recover their coins.

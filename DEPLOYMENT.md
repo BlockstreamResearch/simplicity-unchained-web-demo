@@ -14,7 +14,7 @@
    docker run -d --name service --network unchained --restart unless-stopped \
      --platform linux/amd64 \
      --mount type=bind,src="$PWD/service.toml",dst=/app/config.toml,readonly \
-     ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.0
+     ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.1
    ```
 
 3. Build this app's image with the service's URL, and run it:
