@@ -45,20 +45,20 @@ export function WarningModal() {
 
         {/* Title */}
         <h2 className="mb-4 text-center text-xl font-semibold text-ink">
-          Security Warning - Demo Environment
+          This demo uses test coins
         </h2>
 
         {/* Warning Content */}
         <div className="mb-5 rounded-xl bg-surface p-4">
           <div className="space-y-2 text-sm text-muted">
             <p>
-              This is an experimental testnet demo. Use <strong className="text-ink">disposable keys and testnet coins only</strong>.
+              It runs on Bitcoin Testnet4 and Liquid Testnet. Never send real coins to its addresses.
             </p>
             <p>
-              Keys stay in this tab. Back them up before funding; losing them can lose your coins.
+              Keys are created in this tab and never leave it. Download a backup before you fund a contract.
             </p>
             <p>
-              <Link href="/docs" target="_blank" rel="noopener noreferrer" className="text-brand underline">Read the policy guide</Link>
+              <Link href="/docs" target="_blank" rel="noopener noreferrer" className="text-brand underline">Read how it works</Link>
             </p>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function WarningModal() {
             onClick={handleAccept}
             className="rounded-md bg-brand px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
-            I Understand - Continue to Demo
+            Continue
           </button>
         </div>
       </div>

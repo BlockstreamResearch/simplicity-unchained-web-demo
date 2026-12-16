@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 
 export type HighlightLanguage = "docker" | "toml" | "simplicityhl";
-type HighlightToken = "command" | "option" | "variable" | "image" | "section" | "key" | "string" | "number" | "comment" | "keyword" | "function" | "type";
+type HighlightToken = "command" | "option" | "variable" | "section" | "key" | "string" | "number" | "comment" | "keyword" | "function" | "type";
 
 const highlightStyles: Record<HighlightToken, string> = {
   command: "text-violet-300",
   option: "text-sky-300",
   variable: "text-cyan-300",
-  image: "text-amber-300",
   section: "text-amber-300",
   key: "text-violet-300",
   string: "text-emerald-300",
@@ -19,9 +18,9 @@ const highlightStyles: Record<HighlightToken, string> = {
 };
 
 const patterns: Record<HighlightLanguage, RegExp> = {
-  docker: /\b(?:docker|pull|run|start)\b|--[a-z-]+|\$PWD|"[^"\n]*"|ghcr\.io\/[^\s\\]+/g,
+  docker: /\b(?:docker|git|cd|clone|build|run)\b(?!-)|--?[a-z-]+\b|\$PWD|"[^"\n]*"|https:\/\/\S+/g,
   toml: /\[[^\]\n]+\]|#[^\n]*|[a-z_][a-z0-9_]*(?=\s*=)|"(?:[^"\\]|\\.)*"|\b\d+\b/g,
-  simplicityhl: /\/\/[^\n]*|\b(?:jet|witness)::\w+|\b(?:fn|let)\b|\bassert!|\b(?:u8|u16|u32|u64|u256|bool|Pubkey|Signature)\b|\b\d+\b/g,
+  simplicityhl: /\/\/[^\n]*|\b(?:jet|witness)::\w+|\b(?:fn|let|match|true|false|Some|None)\b|\bassert!|\b(?:u8|u16|u32|u64|u256|bool|Pubkey|Signature)\b|\b\d+\b/g,
 };
 
 export function highlight(code: string, language: HighlightLanguage): ReactNode[] {
@@ -55,10 +54,9 @@ export function HighlightedCode({ code, language }: { code: string; language: Hi
 
 function getHighlightToken(language: HighlightLanguage, token: string): HighlightToken {
   if (language === "docker") {
-    if (["docker", "pull", "run", "start"].includes(token)) return "command";
-    if (token.startsWith("--")) return "option";
+    if (["docker", "git", "cd", "clone", "build", "run"].includes(token)) return "command";
+    if (token.startsWith("-")) return "option";
     if (token === "$PWD") return "variable";
-    if (token.startsWith("ghcr.io/")) return "image";
     return "string";
   }
 
@@ -66,7 +64,7 @@ function getHighlightToken(language: HighlightLanguage, token: string): Highligh
     if (token.startsWith("//")) return "comment";
     if (token.startsWith("jet::")) return "function";
     if (token.startsWith("witness::")) return "variable";
-    if (["fn", "let", "assert!"].includes(token)) return "keyword";
+    if (["fn", "let", "match", "true", "false", "Some", "None", "assert!"].includes(token)) return "keyword";
     if (/^\d/.test(token)) return "number";
     return "type";
   }

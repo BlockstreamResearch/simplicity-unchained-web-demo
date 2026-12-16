@@ -1,27 +1,28 @@
 [package]
 name = "simplicity-lib"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+publish = false
 
 [lib]
 name = "simplicity_lib"
-path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-wasm-bindgen = "0.2"
+# Both chains' standard jets, contracts, transactions and co-signing. No HTTP.
+simplicity-unchained-client = { path = "../../simplicity-unchained/client", default-features = false }
+anyhow = "1.0"
+# Randomness in the browser, for blinding.
+getrandom = { version = "0.2", features = ["js"] }
+hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0"
-serde-wasm-bindgen = "0.6"
-js-sys = "0.3"
-getrandom = { version = "0.2", features = ["js"] }
-anyhow = "1.0"
-elements = { version = "0.27.0", default-features = false, features = ["serde"] }
-hex = "0.4.3"
-base64 = "0.21"
-simplicityhl = "0.8.0"
-simplicity-unchained-policy = { path = "../../simplicity-unchained/policy" }
+# Only for its jet documentation; the SDK compiles policies.
+simplicityhl = { version = "0.10.0", default-features = false, features = ["docs"] }
+wasm-bindgen = "0.2"
 
-[dependencies.web-sys]
-version = "0.3"
-features = ["console"]
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"

@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Simplicity Unchained",
-  description: "Executable spending policies with Simplicity. Explore verified transaction approvals on Bitcoin and Liquid.",
+  description: "Spending policies for Bitcoin and Liquid wallets, written in Simplicity.",
 };
 
 export default function RootLayout({

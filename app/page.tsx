@@ -18,33 +18,30 @@ function Arrow() {
 function PolicyPreview() {
   return <figure className="min-w-0 rounded-2xl border border-line bg-surface p-3 sm:p-5">
     <figcaption className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
-      <span className="text-xs font-medium text-muted">A policy, before a signature</span>
-      <span className="text-[10px] uppercase tracking-widest text-muted">Illustrative example</span>
+      <span className="text-xs font-medium text-muted">A policy with a spending limit</span>
+      <span className="text-[10px] uppercase tracking-widest text-muted">Simplified</span>
     </figcaption>
     <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
-        <span className="text-sm font-medium">Approved spend</span>
+        <span className="text-sm font-medium">Spending limit</span>
         <span className="rounded-full bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand">SimplicityHL</span>
       </div>
       <div className="bg-code p-5 font-mono text-[11px] leading-7 text-white/80 sm:text-xs">
         <p><span className="text-brand-soft">fn</span> main() {"{"}</p>
         <div className="border-l border-white/10 pl-4">
-          <p className="text-white/40">{"// Cap fees. Require fresh approval."}</p>
-          <p className="break-words">assert!(jet::le_64(jet::tx_fee(), <span className="text-success-dot">1000</span>));</p>
-          <p>jet::bip_0340_verify(</p>
-          <p className="break-words pl-4">(jet::cooperative_user_pubkey(),</p>
-          <p className="break-words pl-4"> jet::policy_transaction_approval_hash()),</p>
-          <p className="pl-4 text-brand-soft">witness::APPROVAL</p>
-          <p>);</p>
+          <p className="text-white/40">{"// What goes in, minus what comes back"}</p>
+          <p className="break-words">let spent: u64 = spent_by_contract();</p>
+          <p className="break-words">assert!(jet::le_64(spent, <span className="text-success-dot">50000</span>));</p>
+          <p className="break-words">assert!(jet::le_64(jet::fee(), <span className="text-success-dot">2000</span>));</p>
         </div>
         <p>{"}"}</p>
       </div>
       <div className="grid grid-cols-2 divide-x divide-line border-b border-line text-sm">
-        <div className="p-5"><p className="text-xs text-muted">Fee rule</p><p className="mt-2 font-medium">Up to 1,000 sats</p></div>
-        <div className="p-5"><p className="text-xs text-muted">Approval rule</p><p className="mt-2 font-medium">This transaction only</p></div>
+        <div className="p-5"><p className="text-xs text-muted">Per transaction</p><p className="mt-2 font-medium">Up to 50,000 sats</p></div>
+        <div className="p-5"><p className="text-xs text-muted">Fee</p><p className="mt-2 font-medium">Up to 2,000 sats</p></div>
       </div>
       <div className="flex items-center justify-between gap-3 px-5 py-4 text-xs">
-        <span className="text-muted">Your approval</span><Arrow /><span className="font-medium text-brand">Policy evaluation</span><Arrow /><span className="text-muted">Co-sign</span>
+        <span className="text-muted">Your signature</span><Arrow /><span className="font-medium text-brand">Policy check</span><Arrow /><span className="text-muted">Service signature</span>
       </div>
     </div>
   </figure>;
@@ -66,14 +63,14 @@ export default function LandingPage() {
         <div className="space-y-7">
           <p className={sectionLabel}>Simplicity Unchained</p>
           <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[3.5rem]">
-            Your rules.<br />Verified before<br /><span className="text-brand">every signature.</span>
+            Your rules.<br />Checked before<br /><span className="text-brand">every signature.</span>
           </h1>
-          <p className="max-w-lg text-base leading-relaxed text-muted sm:text-lg">Turn spending conditions into executable Simplicity policies. Review a transaction, approve it and let the oracle evaluate your rules before it co-signs.</p>
+          <p className="max-w-lg text-base leading-relaxed text-muted sm:text-lg">Write spending rules as a Simplicity policy for your Bitcoin or Liquid wallet. A co-signing service runs the policy on every transaction and signs only what it accepts.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/demo" className={primary}>Try it on testnet <Arrow /></Link>
             <a href={repository} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium hover:text-brand">Explore the code <Arrow /></a>
           </div>
-          <p className="text-xs text-muted">Bitcoin Testnet4 &amp; Liquid Testnet. Open source. Testnet.</p>
+          <p className="text-xs text-muted">Bitcoin Testnet4 and Liquid Testnet. Open source.</p>
         </div>
         <PolicyPreview />
       </section>
@@ -82,14 +79,14 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="max-w-2xl space-y-4">
             <p className={sectionLabel}>Why Simplicity Unchained</p>
-            <h2 className={heading}>Make the conditions explicit.</h2>
-            <p className="text-base leading-relaxed text-muted">A policy describes when the oracle may sign. The browser and service independently verify the transaction context, so your approval is tied to the exact spend.</p>
+            <h2 className={heading}>Rules that a signature alone can&apos;t give you.</h2>
+            <p className="text-base leading-relaxed text-muted">A stolen key can normally spend everything. With a policy, it can spend only what your rules allow. The network doesn&apos;t need to support Simplicity, because the rules run in the service.</p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
-              ["01", "Rules you can inspect", "Define fee limits, spending caps, recipients or time locks in readable SimplicityHL. Compile the same policy in your browser and in SU."],
-              ["02", "Approval for this spend", "Fresh approvals bind the transaction and signing context. Change the transaction and it needs a new approval."],
-              ["03", "Evidence before signing", "Verify full parent transactions before evaluation. On Liquid, asset and amount disclosure proofs are checked too."],
+              ["01", "Rules you can read", "Limit amounts and fees, allow certain recipients, make coins rest or ask for a second approval. Policies are SimplicityHL programs that you can read and change."],
+              ["02", "A normal wallet", "A contract is a Taproot wallet with a standard descriptor and as many addresses as you need. Software such as BDK can use it."],
+              ["03", "A way out", "If the service disappears, your recovery key can move the coins alone after a delay that you choose."],
             ].map(([number, title, text]) => <div key={number} className="rounded-xl border border-line bg-white p-6">
               <span className="font-mono text-xs text-brand">{number}</span>
               <h3 className="mt-6 text-lg font-semibold">{title}</h3>
@@ -102,12 +99,12 @@ export default function LandingPage() {
       <VaultExample />
 
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="space-y-4 text-center"><p className={sectionLabel}>From policy to transaction</p><h2 className={heading}>Try a complete spend in three steps.</h2></div>
+        <div className="space-y-4 text-center"><p className={sectionLabel}>How it works</p><h2 className={heading}>From a policy to a payment in three steps.</h2></div>
         <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-12">
           {[
-            ["Choose & prepare", "Start with an example or write your own policy. Compile it and derive the matching testnet address."],
-            ["Fund & review", "Fund the address with testnet coins. The demo finds funding and prepares the transaction for your review."],
-            ["Approve & co-sign", "Approve the exact spend. Evaluate the policy, verify both signatures and finalize, then choose when to broadcast."],
+            ["Choose a policy", "Start with an example or write your own. The demo creates a contract and checks that the service agrees on its address."],
+            ["Fund it", "Send test coins from a faucet to the address. The demo finds them."],
+            ["Pay", "Review the payment and see whether the policy accepts it. If it does, the service signs and you send the transaction."],
           ].map(([title, text], index) => <li key={title} className="space-y-4">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand">{index + 1}</span>
             <h3 className="text-lg font-semibold">{title}</h3><p className="text-sm leading-relaxed text-muted">{text}</p>
@@ -116,17 +113,16 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
-        <div className="mb-9 max-w-2xl space-y-4"><p className={sectionLabel}>Two networks. One workflow.</p><h2 className={heading}>Bitcoin and Liquid,<br />with their own policy profiles.</h2></div>
+        <div className="mb-9 max-w-2xl space-y-4"><p className={sectionLabel}>Two networks</p><h2 className={heading}>The same policies on<br />Bitcoin and Liquid.</h2></div>
         <div className="grid gap-5 md:grid-cols-2">
           {[
-            { name: "Bitcoin Testnet4", label: "Default demo network", jets: "55", text: "Explore Bitcoin fee rules, debit limits, approval scopes and time locks with verified parent evidence.", href: "/docs?network=testnet4#jet-reference" },
-            { name: "Liquid Testnet", label: "Confidential & multi-asset", jets: "66", text: "Review each asset independently. Verified disclosure proofs bind confidential amounts and assets to the signing context.", href: "/docs?network=liquidtestnet#jet-reference" },
+            { name: "Bitcoin Testnet4", profile: "bitcoin-native", text: "Policies use the standard Bitcoin jets to read inputs, outputs, fees and locks.", href: "/docs?network=testnet4#jets" },
+            { name: "Liquid Testnet", profile: "liquid-native", text: "Policies use the standard Elements jets and can limit each asset separately. Amounts stay confidential on-chain. The service sees them to check the policy.", href: "/docs?network=liquidtestnet#jets" },
           ].map((network) => <div key={network.name} className="rounded-2xl border border-line p-6 sm:p-8">
-            <p className="text-xs font-medium text-brand">{network.label}</p><h3 className="mt-3 text-2xl font-semibold tracking-tight">{network.name}</h3>
+            <p className="font-mono text-xs font-medium text-brand">{network.profile}</p><h3 className="mt-3 text-2xl font-semibold tracking-tight">{network.name}</h3>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{network.text}</p>
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
-              <span className="text-sm text-muted"><strong className="font-semibold text-ink">{network.jets}</strong> policy jets</span>
-              <Link href={network.href} className="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">Explore the jets <Arrow /></Link>
+            <div className="mt-8 border-t border-line pt-5">
+              <Link href={network.href} className="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">Browse the jets <Arrow /></Link>
             </div>
           </div>)}
         </div>
@@ -134,11 +130,10 @@ export default function LandingPage() {
 
       <section id="extensions" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
         <div className="grid gap-6 border-t border-line pt-10 md:grid-cols-2 md:gap-12">
-          <div className="space-y-4"><p className={sectionLabel}>Extend Simplicity Unchained</p><h2 className={heading}>Your own logic.<br />Your own jets.</h2></div>
+          <div className="space-y-4"><p className={sectionLabel}>Custom jets</p><h2 className={heading}>Add functions<br />of your own.</h2></div>
           <div className="space-y-5">
-            <p className="text-base leading-relaxed text-muted">Need a function beyond the built-in jet set? Write an extension with your own jets, define their types and execution costs, and register them with the native SU host.</p>
-            <p className="text-sm leading-relaxed text-muted">Custom extensions require a matching host and compiler integration.</p>
-            <Link href="/docs/extensions" className="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">Learn about jet extensions <Arrow /></Link>
+            <p className="text-base leading-relaxed text-muted">A jet is a built-in function that policies can call. If the standard ones aren&apos;t enough, write a plugin in Rust and load it into your service.</p>
+            <Link href="/docs/extensions" className="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">Write a plugin <Arrow /></Link>
           </div>
         </div>
       </section>
@@ -147,7 +142,7 @@ export default function LandingPage() {
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
         <div className="flex flex-col items-start justify-between gap-8 rounded-2xl bg-brand-tint p-7 sm:p-12 lg:flex-row lg:items-center">
-          <div className="max-w-xl space-y-4"><p className={sectionLabel}>Start with an example</p><h2 className={heading}>Write a rule. See it run.</h2><p className="text-sm leading-relaxed text-muted">33 examples, an in-browser editor and a searchable jet reference. No wallet connection required. Use disposable keys and testnet assets.</p></div>
+          <div className="max-w-xl space-y-4"><p className={sectionLabel}>Try it</p><h2 className={heading}>Write a rule. See it run.</h2><p className="text-sm leading-relaxed text-muted">Examples, an editor and a searchable list of jets, all in your browser. You don&apos;t need a wallet.</p></div>
           <Link href="/demo" className={`${primary} shrink-0`}>Open demo <Arrow /></Link>
         </div>
       </section>
@@ -160,7 +155,7 @@ export default function LandingPage() {
           <a href={repository} target="_blank" rel="noopener noreferrer" className="hover:text-brand">GitHub</a>
           <a href="https://simplicity-lang.org" target="_blank" rel="noopener noreferrer" className="hover:text-brand">Simplicity</a>
         </nav>
-        <p className="text-xs text-muted">An open-source policy experiment.</p>
+        <p className="text-xs text-muted">Open source.</p>
       </div>
     </footer>
   </div>;

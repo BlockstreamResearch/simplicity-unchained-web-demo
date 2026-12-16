@@ -10,7 +10,7 @@ type Monaco = typeof import("monaco-editor");
 
 export function CodeEditor({ label, language, value, onChange, readOnly = false, height = 320, jetNames = [] }: {
   label: string;
-  language: "simplicityhl" | "bitcoin-script" | "json";
+  language: "simplicityhl" | "json";
   value: string;
   onChange: (value: string) => void;
   readOnly?: boolean;
@@ -32,7 +32,7 @@ export function CodeEditor({ label, language, value, onChange, readOnly = false,
   useEffect(() => {
     let active = true;
     loader.init().catch((failure: unknown) => {
-      if (active) setLoadError(`Editor failed to load: ${failure instanceof Error ? failure.message : String(failure)}. Reload the page; verify the local /monaco assets were prepared.`);
+      if (active) setLoadError(`Editor failed to load: ${failure instanceof Error ? failure.message : String(failure)}. Reload the page.`);
     });
     return () => { active = false; completion.current?.dispose(); resize.current?.disconnect(); };
   }, []);
@@ -57,12 +57,6 @@ export function CodeEditor({ label, language, value, onChange, readOnly = false,
           ],
           comment: [[/[^/*]+/, "comment"], [/\*\//, "comment", "@pop"], [/[/*]/, "comment"]],
         },
-      });
-    }
-    if (!monaco.languages.getLanguages().some(({ id }) => id === "bitcoin-script")) {
-      monaco.languages.register({ id: "bitcoin-script" });
-      monaco.languages.setMonarchTokensProvider("bitcoin-script", {
-        tokenizer: { root: [[/OP_[A-Z0-9_]+/, "keyword"], [/0x[0-9a-fA-F]+/, "number"], [/\/\/.*$/, "comment"]] },
       });
     }
     monaco.editor.defineTheme("unchained", {
@@ -93,7 +87,7 @@ export function CodeEditor({ label, language, value, onChange, readOnly = false,
         const word = model.getWordUntilPosition(position);
         const prefix = model.getLineContent(position.lineNumber).slice(0, word.startColumn - 1);
         const inJet = prefix.endsWith("jet::");
-        const options = [...new Set([...names.current, "bip_0340_verify", "le_64", "eq_64"])].map((name) => ({
+        const options = names.current.map((name) => ({
           label: `jet::${name}`, insertText: `${inJet ? "" : "jet::"}${name}`,
           kind: monaco.languages.CompletionItemKind.Function,
           detail: "Simplicity jet",
@@ -107,7 +101,7 @@ export function CodeEditor({ label, language, value, onChange, readOnly = false,
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-code">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-white/70">
-        <span>{label}</span><span>{language === "simplicityhl" ? ".simf" : language === "json" ? ".json" : ".bs"}</span>
+        <span>{label}</span><span>{language === "simplicityhl" ? ".simf" : ".wit"}</span>
       </div>
       {loadError ? <div className="p-3"><Callout tone="danger">{loadError}</Callout></div> :
         <Editor height={height} language={language} value={value} theme="unchained" beforeMount={configure} onMount={mounted}
@@ -116,7 +110,7 @@ export function CodeEditor({ label, language, value, onChange, readOnly = false,
           options={{ readOnly, domReadOnly: readOnly, ariaLabel: label, editContext: false, automaticLayout: true, minimap: { enabled: false },
             fontSize: 13, fontFamily: "var(--font-geist-mono), monospace", lineNumbers: "on", scrollBeyondLastLine: false,
             wordWrap: "on", tabSize: 4, insertSpaces: true, padding: { top: 12, bottom: 12 }, bracketPairColorization: { enabled: true } }} />}
-      <p className="border-t border-white/10 px-4 py-2 text-[11px] text-white/50">Monaco editor · Tab to indent · Ctrl+Space for suggestions · Esc then Tab to leave</p>
+      <p className="border-t border-white/10 px-4 py-2 text-[11px] text-white/50">Ctrl+Space for suggestions · Esc, then Tab to leave the editor</p>
     </div>
   );
 }

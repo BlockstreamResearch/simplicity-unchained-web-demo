@@ -1,27 +1,42 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { JetReference } from "@/components/JetReference";
 
+const repository = "https://github.com/BlockstreamResearch/simplicity-unchained/blob/master";
+
+export const metadata: Metadata = {
+  title: "Docs | Simplicity Unchained",
+  description: "How contracts, policies, co-signing and recovery work, and the jets that policies can use.",
+};
+
 export default function DocsPage() {
-  return <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+  return <main className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
     <header className="space-y-3">
-      <Link href="/demo" className="text-sm text-brand hover:underline">Back to the demo</Link>
-      <h1 className="text-3xl font-semibold tracking-tight">Simplicity policies, explained</h1>
-      <p className="max-w-2xl text-sm text-muted">Your policy decides whether the oracle may add its signature. You still review and sign the exact transaction.</p>
+      <nav aria-label="Documentation navigation" className="flex gap-6 text-sm text-brand">
+        <Link href="/" className="hover:underline">Home</Link>
+        <Link href="/demo" className="hover:underline">Demo</Link>
+      </nav>
+      <h1 className="text-3xl font-semibold tracking-tight">How it works</h1>
     </header>
-    <section className="grid gap-4 rounded-2xl bg-surface p-5 sm:grid-cols-3">
-      <div><h2 className="font-semibold">1. Choose & prepare</h2><p className="mt-2 text-sm text-muted">Choose an example or edit it. Prepare creates a disposable key and verifies the policy address with the oracle.</p></div>
-      <div><h2 className="font-semibold">2. Fund & review</h2><p className="mt-2 text-sm text-muted">Use testnet coins. The demo finds funding; review the recipient, amount and fee before approval.</p></div>
-      <div><h2 className="font-semibold">3. Approve & send</h2><p className="mt-2 text-sm text-muted">Fresh approvals authorize only the transaction you reviewed. The oracle evaluates it; both signatures are verified before you broadcast.</p></div>
-    </section>
-    <section id="liquid" className="space-y-3">
-      <h2 className="text-xl font-semibold">Liquid: confidential and multi-asset</h2>
-      <p className="text-sm text-muted">Liquid uses a separate policy profile. Receiving keys stay local; SU verifies full parent transactions and exact-value / asset disclosure proofs before evaluating or signing every input.</p>
-      <p className="text-sm text-muted">The guided flow returns each asset to a confidential recipient and pays one explicit L-BTC fee. Mixed explicit/confidential commitments require a PSET with external valid disclosure proofs. Issuance, peg-ins and unsupported PSET shapes are rejected, not silently converted.</p>
-      <p className="text-sm text-muted">Scalar budgets select the current input asset; fees always use the network asset. Use asset-selector jets for independent budgets. Output counts include the fee output.</p>
-    </section>
-    <section id="custom-jets" className="scroll-mt-4 space-y-3">
-      <h2 className="text-xl font-semibold">Custom jet extensions</h2>
-      <Link href="/docs/extensions" className="inline-block text-sm text-brand underline">Read the jet extension developer guide</Link>
+    <section className="max-w-3xl space-y-4 text-sm leading-relaxed text-muted">
+      <h2 className="text-xl font-semibold text-ink">Contracts</h2>
+      <p>A contract is a Taproot wallet. You and the co-signing service spend from it together, or your recovery key spends from it alone after a delay.</p>
+      <p>The service derives its key for the contract from the policy, your keys and the delay. Changing any of them gives another wallet, so nobody can swap the policy later.</p>
+      <h2 className="pt-4 text-xl font-semibold text-ink">Payments</h2>
+      <p>Your browser builds the transaction and runs the policy. If the policy accepts, the service checks and runs everything again, and signs. Your browser verifies that signature and adds yours. The service never gets your signature, so it can&apos;t send a transaction on its own.</p>
+      <p>Policies see every address of the contract as one. They can tell which coins come from the contract and which outputs go back to it.</p>
+      <h2 className="pt-4 text-xl font-semibold text-ink">Liquid</h2>
+      <p>Amounts stay confidential on-chain. The contract has its own blinding key, so the service can read its amounts to check the policy, and you can recover with only the contract and the recovery key.</p>
+      <p>If a policy allows only certain recipients, payments to them aren&apos;t confidential. Otherwise a thief could blind a payment so that the recipient can&apos;t use it.</p>
+      <h2 className="pt-4 text-xl font-semibold text-ink">Read more</h2>
+      <ul className="space-y-1 text-brand">
+        {[
+          ["client/README.md", "Rust SDK"],
+          ["cli/README.md", "Command-line client"],
+          ["policy/README.md", "Specification of both profiles"],
+        ].map(([path, title]) => <li key={path}><a href={`${repository}/${path}`} target="_blank" rel="noopener noreferrer" className="underline">{title}</a></li>)}
+        <li><Link href="/docs/extensions" className="underline">Custom jets</Link></li>
+      </ul>
     </section>
     <JetReference />
   </main>;

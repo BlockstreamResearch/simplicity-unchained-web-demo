@@ -2,26 +2,35 @@ export const VAULT_COIN_SATS = 1_000_000;
 export const VAULT_LIMIT_SATS = 50_000;
 export const VAULT_WAIT_BLOCKS = 144;
 
-export const VAULT_POLICY_SOURCE = `fn main() {
-    // 1. At most 50,000 sats leave the vault, fees included.
-    let debit: u64 = jet::current_script_debit();
-    assert!(jet::le_64(debit, 50000));
+export const VAULT_POLICY_SOURCE = `// The amount of an output if it returns to the vault.
+fn returned(index: u32) -> u64 {
+    match jet::output_value(index) {
+        Some(value: u64) => {
+            let to: u256 = unwrap(jet::output_script_hash(index));
+            match jet::eq_256(to, jet::current_script_hash()) {
+                true => value,
+                false => 0,
+            }
+        },
+        None => 0,
+    }
+}
 
-    // 2. At most one change output returns to the vault.
-    let vault: u256 = jet::current_script_hash();
-    let vault_outputs: u32 = jet::output_count_for_script(vault);
-    assert!(jet::le_32(vault_outputs, 1));
+fn main() {
+    // 1. At most 50,000 sats leave the vault, fee included.
+    let change: u64 = returned(1);
+    let (_, spent): (bool, u64) = jet::subtract_64(jet::current_value(), change);
+    assert!(jet::le_64(spent, 50000));
 
-    // 3. The vault coin must wait 144 blocks (about a day).
-    jet::check_csv_blocks(144);
+    // 2. One coin goes in. One payment and the change come out.
+    assert!(jet::eq_32(jet::num_inputs(), 1));
+    assert!(jet::le_32(jet::num_outputs(), 2));
 
-    // 4. You approve this exact transaction.
-    let user: Pubkey = jet::cooperative_user_pubkey();
-    let tx: u256 = jet::policy_transaction_approval_hash();
-    jet::bip_0340_verify((user, tx), witness::APPROVAL);
+    // 3. The coin has rested for 144 blocks, about a day.
+    jet::check_lock_distance(144);
 }`;
 
-export type VaultRule = 1 | 2 | 3 | 4;
+export type VaultRule = 1 | 2 | 3;
 export type VaultOutput = { label: string; sats: number; to: "vault" | "recipient" | "elsewhere" };
 export type VaultScenario = { id: string; tab: string; title: string; text: string; lockBlocks: number; outputs: VaultOutput[] };
 
@@ -29,24 +38,23 @@ const recipient: VaultOutput = { label: "Recipient", sats: 49_000, to: "recipien
 const change: VaultOutput = { label: "Vault change", sats: 950_000, to: "vault" };
 
 export const VAULT_SCENARIOS: VaultScenario[] = [
-  { id: "withdraw", tab: "Withdraw", title: "A normal withdrawal", text: "Pay 49,000 sats with a 1,000-sat fee. The rest returns to the vault as one coin.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, change] },
-  { id: "drain", tab: "Take more", title: "Take 149,000 sats at once", text: "Three times the allowance in a single transaction.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [{ ...recipient, sats: 149_000 }, { ...change, sats: 850_000 }] },
-  { id: "redirect", tab: "Steal the change", title: "Send the change elsewhere", text: "Pay 49,000 sats, then route the 950,000-sat change to another address.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, { label: "Another address", sats: 950_000, to: "elsewhere" }] },
-  { id: "split", tab: "Split the vault", title: "Split the change into two vault coins", text: "The coins stay in the vault, but each would get its own 50,000-sat allowance next time.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, { ...change, sats: 475_000 }, { ...change, sats: 475_000 }] },
-  { id: "rush", tab: "Skip the wait", title: "Spend again after 6 blocks", text: "The same amounts as a normal withdrawal, with a 6-block relative lock instead of 144.", lockBlocks: 6, outputs: [recipient, change] },
+  { id: "withdraw", tab: "Withdraw", title: "A normal withdrawal", text: "Pay 49,000 sats with a 1,000-sat fee. The rest returns to the vault.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, change] },
+  { id: "drain", tab: "Take more", title: "Take 149,000 sats at once", text: "Three times the limit in one transaction.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [{ ...recipient, sats: 149_000 }, { ...change, sats: 850_000 }] },
+  { id: "redirect", tab: "Steal the change", title: "Send the change elsewhere", text: "Pay 49,000 sats, and send the 950,000-sat change to another address.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, { label: "Another address", sats: 950_000, to: "elsewhere" }] },
+  { id: "split", tab: "Split the vault", title: "Split the change into two coins", text: "Both stay in the vault, but each could then be spent separately, with its own limit.", lockBlocks: VAULT_WAIT_BLOCKS, outputs: [recipient, { ...change, sats: 475_000 }, { ...change, sats: 475_000 }] },
+  { id: "rush", tab: "Skip the wait", title: "Spend again after 6 blocks", text: "The same amounts as a normal withdrawal, but the coin rested for 6 blocks instead of 144.", lockBlocks: 6, outputs: [recipient, change] },
 ];
 
+/** Mirrors the policy. tests/wasm.test.ts compares it with the real one. */
 export function evaluateVaultScenario(scenario: VaultScenario) {
-  const sum = (outputs: VaultOutput[]) => outputs.reduce((total, output) => total + output.sats, 0);
-  const vaultOutputs = scenario.outputs.filter((output) => output.to === "vault");
-  const fee = VAULT_COIN_SATS - sum(scenario.outputs);
-  // Mirrors current_script_debit: every sat not returned to the vault, fees included.
-  const debit = VAULT_COIN_SATS - sum(vaultOutputs);
+  const total = scenario.outputs.reduce((sum, output) => sum + output.sats, 0);
+  const second = scenario.outputs[1];
+  const spent = VAULT_COIN_SATS - (second?.to === "vault" ? second.sats : 0);
   const failed: VaultRule[] = [];
-  if (debit > VAULT_LIMIT_SATS) failed.push(1);
-  if (vaultOutputs.length > 1) failed.push(2);
+  if (spent > VAULT_LIMIT_SATS) failed.push(1);
+  if (scenario.outputs.length > 2) failed.push(2);
   if (scenario.lockBlocks < VAULT_WAIT_BLOCKS) failed.push(3);
-  return { fee, debit, vaultOutputCount: vaultOutputs.length, failed, accepted: failed.length === 0 };
+  return { fee: VAULT_COIN_SATS - total, spent, outputCount: scenario.outputs.length, failed, accepted: failed.length === 0 };
 }
 
 export const VAULT_MIN_WITHDRAWALS_TO_DRAIN = Math.ceil(VAULT_COIN_SATS / VAULT_LIMIT_SATS);

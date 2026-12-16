@@ -1,44 +1,72 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export function compile(request_json: any): any;
+/**
+ * r" Addresses with their script hashes, for finding coins.
+ */
+export function addresses(request: string): string;
 
-export function convert_script(request_json: any): any;
+/**
+ * r" Approves a transaction as another person.
+ */
+export function approve(request: string): string;
 
-export function encode_script(script: string): string;
+/**
+ * r" Builds a payment that returns what is left to the contract.
+ */
+export function build(request: string): string;
 
-export function liquid_policy_address(request: any): any;
+/**
+ * r" Checks the service's answers before funding.
+ */
+export function check_service(request: string): string;
 
-export function liquid_policy_context(request: any): any;
+/**
+ * r" The request that asks the service to derive the contract.
+ */
+export function contract_request(request: string): string;
 
-export function liquid_policy_create_pset(request: any): any;
+/**
+ * r" The request that asks the service to co-sign.
+ */
+export function cosign_request(request: string): string;
 
-export function liquid_policy_evaluate(request: any): any;
+/**
+ * r" Compiles a policy and derives its wallet.
+ */
+export function create_contract(request: string): string;
 
-export function liquid_policy_finalize_pset(request: any): any;
+/**
+ * r" Runs the policy.
+ */
+export function evaluate(request: string): string;
 
-export function liquid_policy_generate_blinding_key(): any;
+/**
+ * r" Checks the service's signatures, adds the user's and finalizes.
+ */
+export function finish(request: string): string;
 
-export function liquid_policy_local_tweak(request: any): any;
+/**
+ * r" The jets that a policy can use.
+ */
+export function jets(request: string): string;
 
-export function liquid_policy_recovery_script(script: string): any;
+/**
+ * r" Reads a contract file.
+ */
+export function open_contract(request: string): string;
 
-export function liquid_policy_registry(): any;
+/**
+ * r" Spends with the recovery key, without the service.
+ */
+export function recover(request: string): string;
 
-export function liquid_policy_unblind_output(request: any): any;
+/**
+ * r" SimplicityHL source of common rules.
+ */
+export function rules(request: string): string;
 
-export function liquid_policy_user_sign(request: any): any;
-
-export function liquid_policy_verify_signed_pset(request: any): any;
-
-export function policy_context(request: any): any;
-
-export function policy_create_psbt(request: any): any;
-
-export function policy_finalize_psbt(request: any): any;
-
-export function policy_local_tweak(request: any): any;
-
-export function policy_registry(): any;
-
-export function policy_verify_signed_psbt(request: any): any;
+/**
+ * r" Asset and amount of a Liquid coin.
+ */
+export function unblind(request: string): string;
