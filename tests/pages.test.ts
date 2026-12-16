@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -40,6 +41,10 @@ test("the Docker command mounts the configuration read-only", () => {
   const result = spawnSync("sh", ["-eu"], { input: `PWD='/tmp/my config'\ndocker() { printf '%s\\n' "$@"; }\n${runCommand}`, encoding: "utf8" });
   const args = result.stdout.trim().split("\n");
   assert.equal(args[args.indexOf("--mount") + 1], "type=bind,src=/tmp/my config/config.toml,dst=/app/config.toml,readonly");
-  assert.equal(args.at(-1), "simplicity-unchained-service");
+  const image = args.at(-1)!;
+  assert.match(image, /^ghcr\.io\/blockstreamresearch\/simplicity-unchained:v[\d.]+$/);
+  for (const file of ["README.md", "DEPLOYMENT.md"]) {
+    assert.deepEqual([...new Set(readFileSync(file, "utf8").match(/ghcr\.io\S+/g))], [image], file);
+  }
   assert.match(exampleConfig, /^bitcoin_network = "testnet4"\nliquid_network = "liquidtestnet"$/m);
 });

@@ -2,14 +2,10 @@ import { HighlightedCode } from "@/components/HighlightedCode";
 
 const repository = "https://github.com/BlockstreamResearch/simplicity-unchained";
 
-export const buildCommand = `git clone ${repository}
-cd simplicity-unchained
-docker build -t simplicity-unchained-service .`;
-
-export const runCommand = `docker run --rm \\
+export const runCommand = `docker run --rm --platform linux/amd64 \\
   --publish 127.0.0.1:30431:30431 \\
   --mount type=bind,src="$PWD/config.toml",dst=/app/config.toml,readonly \\
-  simplicity-unchained-service`;
+  ghcr.io/blockstreamresearch/simplicity-unchained:v0.2.1`;
 
 export const exampleConfig = `[service]
 port = 30431
@@ -35,11 +31,9 @@ export function QuickSetup() {
       <details className="group mt-6 rounded-xl border border-line bg-white">
         <summary className="cursor-pointer rounded-xl px-5 py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Show the commands</summary>
         <div className="min-w-0 space-y-4 border-t border-line p-5 text-sm leading-relaxed text-muted">
-          <p>Build the image:</p>
-          <Code label="Build command" code={buildCommand} language="docker" />
-          <p>Create <code>config.toml</code> in the same folder. The container runs as user ID <code>1000</code>, which must be able to read it:</p>
+          <p>Create <code>config.toml</code>. The container runs as user ID <code>1000</code>, which must be able to read it:</p>
           <Code label="Example config.toml" code={exampleConfig} language="toml" />
-          <p>Start the service:</p>
+          <p>In the same folder, start the service from its published image:</p>
           <Code label="Run command" code={runCommand} language="docker" />
           <p>Back up <code>config.toml</code>. Without its key, only recovery can spend the contracts that depend on it.</p>
         </div>
