@@ -210,10 +210,8 @@ pub fn addresses(input: AddressesInput) -> Result<Vec<Value>> {
                 Chain::Bitcoin => bitcoin::output(&contract, path)?.script_pubkey.into_bytes(),
                 Chain::Liquid => liquid::output(&contract, path)?.script_pubkey.into_bytes(),
             };
-            // Esplora shows script hashes in reverse byte order.
-            let mut hash = sha256::Hash::hash(&script).to_byte_array();
-            hash.reverse();
-            Ok(json!({ "path": path, "script_hash": hex::encode(hash) }))
+            let hash = sha256::Hash::hash(&script);
+            Ok(json!({ "path": path, "script_hash": hash.to_string() }))
         })
         .collect()
 }
